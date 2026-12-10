@@ -1,5 +1,17 @@
 # 🎵 EVEZ DAW Agent
 
+
+## 60-second demo
+
+```bash
+pip install evez-daw-agent
+evez-daw --style dubstep --bars 2 -o out.wav
+```
+
+![demo](docs/demo.gif)
+
+Output is a real 44.1 kHz mono WAV generated from oscillators — no samples, no model, no network.
+
 **Pure-math audio synthesis — breakcore, dubstep, phonk. $0 cost. Zero samples.**
 
 ## Engines

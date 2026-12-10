@@ -361,6 +361,37 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
+
+def main(argv=None):
+    """Render a track to WAV, or run the HTTP render server."""
+    import argparse
+    ap = argparse.ArgumentParser(prog="evez-daw",
+        description="Render breakcore / dubstep / phonk from pure math. Zero samples.")
+    ap.add_argument("--bpm", type=int, default=140)
+    ap.add_argument("--key", default="A")
+    ap.add_argument("--style", default="dubstep", choices=["dubstep", "breakcore", "phonk"])
+    ap.add_argument("--bars", type=int, default=4)
+    ap.add_argument("-o", "--out", default="evez_daw_out.wav")
+    ap.add_argument("--serve", action="store_true", help="run the render server on :9112")
+    args = ap.parse_args(argv)
+
+    if args.serve:
+        server = HTTPServer(("0.0.0.0", 9112), Handler)
+        print("DAW Agent running on :9112")
+        server.serve_forever()
+        return 0
+
+    samples = render_full(args.bpm, args.key, args.style, args.bars)
+    data = samples_to_wav_bytes(samples, SR)
+    with open(args.out, "wb") as fh:
+        fh.write(data)
+    peak = max((abs(x) for x in samples), default=0.0)
+    print(f"style   {args.style}   key {args.key}   {args.bpm} bpm   {args.bars} bars")
+    print(f"samples {len(samples)}   duration {len(samples)/SR:.2f}s   peak {peak:.3f}")
+    print(f"wrote   {args.out}   {len(data)} bytes   zero samples used")
+    return 0
+
+
 if __name__ == "__main__":
     server = HTTPServer(("0.0.0.0", 9112), Handler)
     print("DAW Agent running on :9112")
