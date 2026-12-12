@@ -6,7 +6,10 @@ import math
 import time
 import struct
 import threading
-import requests
+try:
+    import requests
+except ImportError:  # synthesis must work with zero deps — spine telemetry is optional
+    requests = None
 from http.server import HTTPServer, BaseHTTPRequestHandler
 
 SPINE_URL = "http://localhost:9116/append"
